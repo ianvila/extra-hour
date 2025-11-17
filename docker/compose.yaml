@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  # 1. Servicio del Backend (tu código)
+  web:
+    build: . # Indica que construya una imagen usando el Dockerfile en este directorio
+    ports:
+      - "8080:8080" # Mapea el puerto 8080 de tu máquina al 8080 del contenedor
+    depends_on:
+      - db # Asegura que la DB inicie antes que el Backend
+    environment:
+      # Variables de entorno para que el backend se conecte a la DB
+      DB_HOST: db 
+      DB_USER: user
+      DB_PASSWORD: password
+      # Añade la ruta de la app al PYTHONPATH para que encuentre los módulos compartidos
+      PYTHONPATH: /app
+      
+  # 2. Servicio de la Base de Datos
+  db:
+    image: postgres:14-alpine # Usa una imagen oficial de Docker Hub
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: myapp_db
+    volumes:
+      - db-data:/var/lib/postgresql/data # Persiste los datos de la DB
+      
+# Definición de volúmenes para persistencia
+volumes:
+  db-data:
